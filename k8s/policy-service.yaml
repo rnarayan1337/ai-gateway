@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: policy-service
+  namespace: models
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: policy-service
+  template:
+    metadata:
+      labels:
+        app: policy-service
+    spec:
+      containers:
+        - name: policy-service
+          image: policy-service:0.6
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          env:
+            - name: OLLAMA_URL
+              value: http://ollama:11434
+            # Demo only: "true" lets the eval key turn guardrails off
+            - name: DEMO_ALLOW_GUARDRAIL_BYPASS
+              value: "false"
+          volumeMounts:
+            - name: team-keys
+              mountPath: /etc/team-keys
+              readOnly: true
+      volumes:
+        - name: team-keys
+          secret:
+            secretName: team-keys
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: policy-service
+  namespace: models
+  labels:
+    app: policy-service
+spec:
+  selector:
+    app: policy-service
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000

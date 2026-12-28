@@ -1,0 +1,8 @@
+.DS_Store
+
+# Private demo and blog notes
+DEMO.md
+
+# API keys live in the cluster, never in the repo
+k8s/team-keys*.yaml
+.env

@@ -1,0 +1,19 @@
+apiVersion: k8s.nginx.org/v1
+kind: VirtualServer
+metadata:
+  name: gateway
+  namespace: models
+spec:
+  host: gateway.local
+  policies:
+    - name: require-key
+    - name: per-team-limit
+  upstreams:
+    - name: policy
+      service: policy-service
+      port: 8000
+  routes:
+    # Exact match: /usage, /metrics and /healthz stay inside the cluster
+    - path: =/api/generate
+      action:
+        pass: policy

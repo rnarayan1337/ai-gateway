@@ -1,0 +1,13 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: policy-service
+  namespace: models
+spec:
+  selector:
+    matchLabels:
+      app: policy-service
+  endpoints:
+    - port: http
+      path: /metrics/
+      interval: 15s

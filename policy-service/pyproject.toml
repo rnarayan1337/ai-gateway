@@ -1,0 +1,14 @@
+[project]
+name = "policy-service"
+version = "0.1.0"
+description = "FastAPI policy service for the AI gateway: model routing, token budgets and guardrails"
+authors = [
+    { name = "rnarayan1337" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.168.1",
+    "httpx>=0.29.0",
+    "prometheus-client>=0.27.0",
+    "uvicorn>=0.57.0",
+]
