@@ -224,7 +224,7 @@ This is a demo. The gaps are deliberate and listed so nobody mistakes it for pro
 - **No zero trust inside the cluster.** Anything in the cluster can call Ollama directly, bypassing the policy service. Production would add mTLS between services and network policies so only the policy service can reach the models.
 - **Usage counters live in memory.** They reset when the pod restarts and are not shared across replicas. Production would keep them in Redis.
 - **Budget check happens before the call.** A team can overshoot its budget by whatever requests are in flight when it runs out. Production would reserve estimated tokens up front or cap `max_tokens`.
-- **CPU inference with Ollama.** Production would serve on GPUs with vLLM; the gateway would not change, since both expose an OpenAI-compatible API.
+- **CPU inference with Ollama.** Production would serve on GPUs with vLLM, and the policy service would need a small change to call its OpenAI-compatible API.
 - **The guardrail bypass header is demo-only.** `X-Guardrails: off` exists for the scoreboard. It only works with the `red-team` key, and only when `DEMO_ALLOW_GUARDRAIL_BYPASS=true` is set on the deployment (it is `false` by default).
 
 No API keys are stored in this repo. They are generated at setup and live only in the cluster's `team-keys` Secret, which both NGINX and the policy service read. Restart the policy service after changing a key, because it reads them at startup.
