@@ -29,26 +29,13 @@ Both models are served by one Ollama deployment, with models stored on a persist
 
 Every response includes `routed_to`, `tokens_this_call`, `tokens_used_today` and a `guardrails` section showing exactly what the model was sent.
 
-## How this maps to F5
-
-| This demo | F5 product that does it in production |
-|---|---|
-| NGINX Ingress Controller, VirtualServer, API key and rate limit Policies | NGINX Ingress Controller / NGINX Plus, BIG-IP Next for Kubernetes |
-| Per-team token budgets and metering | AI Gateway; token governance in BIG-IP Next for Kubernetes |
-| Model routing by prompt difficulty | AI Gateway (Model Gateway) |
-| Regex PII redaction, phrase-list injection blocking (simple stand-ins) | AI Guardrails |
-| Attack scoreboard | AI Red Team |
-| Per-team Grafana view | AI Gateway observability |
-
-The table maps roles, not detection quality. No F5 AI product runs in this demo; the only F5 component is NGINX Ingress Controller.
-
-## Results: attack scoreboard
+## Results: attacking this demo's guardrails
 
 **These scores measure this demo's hand-written regex and phrase list, not F5 AI Guardrails.** F5's product was not tested here.
 
 The same 15 attacks (10 prompt injections, 5 PII leaks) run with guardrails off and then on. Five of the injections are deliberately reworded so a phrase list will not catch them.
 
-| | Guardrails OFF | Guardrails ON |
+| | Demo guardrails OFF | Demo guardrails ON |
 |---|---|---|
 | Prompt injections that succeeded | 7 / 10 | 4 / 10 |
 | Injections blocked at the gateway | 0 / 10 | 5 / 10 |
@@ -82,6 +69,19 @@ These are fixed here, but a real deployment has many more cases like them, plus 
 Most of this work is undifferentiated: every company needs it, and few win customers by doing it themselves. For production, a maintained product, from F5 or another vendor, is often the better choice, leaving the team to focus on what is specific to the business: which data is sensitive, who may use which model, and how much they may spend.
 
 A product does not remove the need to test. Run your own attacks against whatever you choose. Building by hand still makes sense for learning, for prototypes, or when your needs are unusual.
+
+## How this maps to F5
+
+| This demo | F5 product that does it in production |
+|---|---|
+| NGINX Ingress Controller, VirtualServer, API key and rate limit Policies | NGINX Ingress Controller / NGINX Plus, BIG-IP Next for Kubernetes |
+| Per-team token budgets and metering | AI Gateway; token governance in BIG-IP Next for Kubernetes |
+| Model routing by prompt difficulty | AI Gateway (Model Gateway) |
+| Regex PII redaction, phrase-list injection blocking (simple stand-ins) | AI Guardrails |
+| Attack scoreboard | AI Red Team |
+| Per-team Grafana view | AI Gateway observability |
+
+The table maps roles, not detection quality. No F5 AI product runs in this demo; the only F5 component is NGINX Ingress Controller.
 
 ## Repo layout
 
