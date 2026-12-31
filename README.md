@@ -114,6 +114,7 @@ grafana/
   ai-gateway-dashboard.json
 scoreboard/
   run_eval.py            Guardrails off-vs-on attack run
+demo.sh                  Step-by-step demo
 ```
 
 ## Run it
@@ -200,6 +201,16 @@ curl -s -H "Host: gateway.local" -H "X-API-Key: $MARKETING_KEY" \
 ```
 
 The rate limit allows about one request every 12 seconds per key, so space requests out.
+
+### Run the whole demo
+
+With the port-forward on 8080 running, and `jq` installed:
+
+```bash
+./demo.sh
+```
+
+Press Enter to run each step. Leave a few seconds between them because of the rate limit.
 
 ### Turn guardrails off for the scoreboard
 
