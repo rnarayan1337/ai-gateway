@@ -14,27 +14,7 @@ I've built this kind of control layer by hand for production GenAI workloads. Th
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    C[Team clients<br/>marketing / support] -->|X-API-Key| N
-
-    subgraph K[kind cluster]
-        N[F5 NGINX Ingress Controller<br/>VirtualServer + Policies<br/>API key check, rate limit]
-        P[Policy service - FastAPI<br/>routing, token budgets,<br/>guardrails, metrics]
-        subgraph O[One Ollama deployment]
-            S["Ollama (qwen2.5 0.5B)"]
-            L["Ollama (qwen2.5 3B)"]
-        end
-        PR[Prometheus]
-        G[Grafana]
-
-        N --> P
-        P -->|easy prompts| S
-        P -->|hard prompts| L
-        PR -->|scrapes /metrics| P
-        G --> PR
-    end
-```
+![AI gateway architecture](docs/architecture.png)
 
 Both models are served by one Ollama deployment, with models stored on a persistent volume.
 
@@ -106,6 +86,8 @@ A product does not remove the need to test. Run your own attacks against whateve
 ## Repo layout
 
 ```
+docs/
+  architecture.png       Architecture diagram
 k8s/
   ollama.yaml            Ollama deployment, persistent volume claim, service
   require-key.yaml       NGINX Policy: require X-API-Key
@@ -131,11 +113,12 @@ Needs Docker Desktop (16 GB memory), kind, kubectl, helm and uv. Everything runs
 kind create cluster --name ai-gateway
 kubectl create namespace models
 kubectl apply -f k8s/ollama.yaml
+kubectl rollout status -n models deploy/ollama --timeout=10m
 kubectl exec -n models deploy/ollama -- ollama pull qwen2.5:0.5b
 kubectl exec -n models deploy/ollama -- ollama pull qwen2.5:3b
 
 # 2. F5 NGINX Ingress Controller
-helm install nic oci://ghcr.io/nginx/charts/nginx-ingress \
+helm upgrade --install nic oci://ghcr.io/nginx/charts/nginx-ingress \
   --version 2.9.2 --namespace nginx-ingress --create-namespace
 
 # 3. Team keys: random, kept only in the cluster
@@ -154,12 +137,19 @@ kubectl apply -f k8s/require-key.yaml -f k8s/rate-limit.yaml -f k8s/gateway.yaml
 
 # 6. Monitoring
 helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
-helm install monitoring prometheus-community/kube-prometheus-stack \
-  --version 96.11.0 --namespace monitoring --create-namespace \
+helm upgrade --install monitoring prometheus-community/kube-prometheus-stack \
+  --version 96.11.0 --namespace monitoring --create-namespace --timeout 15m \
   --set alertmanager.enabled=false \
   --set prometheus.prometheusSpec.serviceMonitorSelectorNilUsesHelmValues=false
 kubectl apply -f k8s/servicemonitor.yaml
+
+# 7. Wait until everything is ready
+kubectl rollout status -n nginx-ingress deploy/nic-nginx-ingress-controller --timeout=10m
+kubectl rollout status -n models deploy/policy-service --timeout=5m
+kubectl rollout status -n monitoring deploy/monitoring-grafana --timeout=10m
 ```
+
+The first run downloads several gigabytes, so it can take a while. If a download stalls and a step times out, run that step again.
 
 Then open the gateway and Grafana:
 
